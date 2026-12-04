@@ -1,4 +1,6 @@
-const pictureTemplate = document.querySelector('#picture').content;
+import { openBigPicture } from './big-picture.js';
+
+const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
 const picturesContainer = document.querySelector('.pictures');
 
 const createPictureElement = (pictureData) => {
@@ -13,6 +15,11 @@ const createPictureElement = (pictureData) => {
 
   const commentsElement = pictureElement.querySelector('.picture__comments');
   commentsElement.textContent = pictureData.comments.length;
+
+  pictureElement.addEventListener('click', (evt) => {
+    evt.preventDefault();
+    openBigPicture(pictureData);
+  });
 
   return pictureElement;
 };
