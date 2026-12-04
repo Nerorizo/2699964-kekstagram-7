@@ -1,3 +1,10 @@
 import { generatePhotos } from './data.js';
-// eslint-disable-next-line no-unused-vars
+import { renderPictures } from './miniatures.js';
+
 const photos = generatePhotos();
+
+const renderUserPhotos = () => {
+  renderPictures(photos);
+};
+
+renderUserPhotos();
