@@ -1,6 +1,6 @@
 import { getRandomInteger } from './util.js';
 
-const photoCount = 25;
+const photoCount = 19; // Более похоже на образец с https://up.htmlacademy.ru/univer-js1/7/project/kekstagram#specification
 const minLikes = 15;
 const maxLikes = 200;
 const minComments = 0;
