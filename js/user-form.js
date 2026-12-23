@@ -4,12 +4,21 @@ const formElement = document.querySelector('.img-upload__form');
 const uploadOverlayElement = formElement.querySelector('.img-upload__overlay');
 const uploadFileElement = formElement.querySelector('#upload-file');
 const cancelUploadButton = formElement.querySelector('#upload-cancel');
+const submitButton = formElement.querySelector('#upload-submit');
 const hashtagInput = formElement.querySelector('.text__hashtags');
 const descriptionInput = formElement.querySelector('.text__description');
+
+const successTemplate = document.querySelector('#success').content.querySelector('.success');
+const errorTemplate = document.querySelector('#error').content.querySelector('.error');
 
 const MAX_HASHTAG_COUNT = 5;
 const MAX_DESCRIPTION_LENGTH = 140;
 const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
+
+const SubmitButtonText = {
+  IDLE: 'Опубликовать',
+  SENDING: 'Отправка публикации',
+};
 
 const pristine = new Pristine(formElement, {
   classTo: 'img-upload__field-wrapper',
@@ -17,7 +26,7 @@ const pristine = new Pristine(formElement, {
   successClass: 'img-upload__field-wrapper--valid',
   errorTextParent: 'img-upload__field-wrapper',
   errorTextTag: 'div',
-  errorTextClass: 'img-upload__error'
+  errorTextClass: 'img-upload__error',
 }, true);
 
 const onFieldKeydown = (evt) => {
@@ -77,17 +86,17 @@ const validateHashtags = (value) => {
 
 const validateDescription = (value) => value.length <= MAX_DESCRIPTION_LENGTH;
 
-pristine.addValidator(
-  hashtagInput,
-  validateHashtags,
-  getErrorMessage
-);
-
+pristine.addValidator(hashtagInput, validateHashtags, getErrorMessage);
 pristine.addValidator(
   descriptionInput,
   validateDescription,
   `Длина комментария не может составлять больше ${MAX_DESCRIPTION_LENGTH} символов`
 );
+
+const toggleSubmitButton = (isDisabled) => {
+  submitButton.disabled = isDisabled;
+  submitButton.textContent = isDisabled ? SubmitButtonText.SENDING : SubmitButtonText.IDLE;
+};
 
 const onDocumentKeydown = (evt) => {
   if (evt.key === 'Escape') {
@@ -112,6 +121,54 @@ function closeUploadForm() {
   resetImageEdit();
 }
 
+const showMessage = (template, innerSelector, buttonSelector, { isError = false } = {}) => {
+  const messageElement = template.cloneNode(true);
+  const innerElement = messageElement.querySelector(innerSelector);
+  const buttonElement = messageElement.querySelector(buttonSelector);
+
+  if (isError) {
+    document.removeEventListener('keydown', onDocumentKeydown);
+  }
+
+  const closeMessage = () => {
+    messageElement.remove();
+    document.removeEventListener('keydown', onMessageKeydown);
+    document.removeEventListener('click', onDocumentClick);
+
+    if (isError) {
+      document.addEventListener('keydown', onDocumentKeydown);
+    }
+  };
+
+  function onMessageKeydown(evt) {
+    if (evt.key === 'Escape') {
+      evt.preventDefault();
+      evt.stopPropagation();
+      closeMessage();
+    }
+  }
+
+  function onDocumentClick(evt) {
+    if (innerElement && !innerElement.contains(evt.target)) {
+      closeMessage();
+    }
+  }
+
+  buttonElement.addEventListener('click', closeMessage);
+  document.addEventListener('keydown', onMessageKeydown);
+  document.addEventListener('click', onDocumentClick);
+
+  document.body.insertAdjacentElement('beforeend', messageElement);
+};
+
+const showSuccessMessage = () => {
+  showMessage(successTemplate, '.success__inner', '.success__button');
+};
+
+const showErrorMessage = () => {
+  showMessage(errorTemplate, '.error__inner', '.error__button', { isError: true });
+};
+
 uploadFileElement.addEventListener('change', () => {
   openUploadForm();
 });
@@ -120,11 +177,31 @@ cancelUploadButton.addEventListener('click', () => {
   closeUploadForm();
 });
 
-formElement.addEventListener('submit', (evt) => {
-  const isValid = pristine.validate();
-  if (!isValid) {
-    evt.preventDefault();
-  }
+formElement.addEventListener('reset', () => {
+  pristine.reset();
+  resetImageEdit();
 });
 
-export { closeUploadForm };
+const setOnFormSubmit = (callback) => {
+  formElement.addEventListener('submit', async (evt) => {
+    evt.preventDefault();
+
+    const isValid = pristine.validate();
+    if (!isValid) {
+      return;
+    }
+
+    toggleSubmitButton(true);
+    try {
+      await callback(new FormData(formElement));
+      closeUploadForm();
+      showSuccessMessage();
+    } catch (error) {
+      showErrorMessage();
+    } finally {
+      toggleSubmitButton(false);
+    }
+  });
+};
+
+export { closeUploadForm, setOnFormSubmit, showErrorMessage, showSuccessMessage };
