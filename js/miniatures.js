@@ -24,7 +24,14 @@ const createPictureElement = (pictureData) => {
   return pictureElement;
 };
 
+const clearPictures = () => {
+  picturesContainer.querySelectorAll('.picture').forEach((picture) => {
+    picture.remove();
+  });
+};
+
 const renderPictures = (pictures) => {
+  clearPictures();
   const fragment = document.createDocumentFragment();
 
   pictures.forEach((picture) => {

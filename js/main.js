@@ -1,8 +1,11 @@
 import { getData, sendData } from './api.js';
+import { initFilters } from './filters.js';
 import { renderPictures } from './miniatures.js';
+import { debounce } from './util.js';
 import { setOnFormSubmit } from './user-form.js';
 
 const ALERT_SHOW_TIME = 5000;
+const RERENDER_DELAY = 500;
 
 const showLoadErrorAlert = (message) => {
   const alertContainer = document.createElement('div');
@@ -34,6 +37,7 @@ const initApp = async () => {
   try {
     const photos = await getData();
     renderPictures(photos);
+    initFilters(photos, debounce(renderPictures, RERENDER_DELAY));
   } catch (error) {
     showLoadErrorAlert(error.message || 'Не удалось загрузить данные с сервера');
   }
