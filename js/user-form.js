@@ -8,9 +8,13 @@ const submitButton = formElement.querySelector('#upload-submit');
 const hashtagInput = formElement.querySelector('.text__hashtags');
 const descriptionInput = formElement.querySelector('.text__description');
 
+const previewImageElement = formElement.querySelector('.img-upload__preview img');
+const effectPreviews = formElement.querySelectorAll('.effects__preview');
+
 const successTemplate = document.querySelector('#success').content.querySelector('.success');
 const errorTemplate = document.querySelector('#error').content.querySelector('.error');
 
+const FILE_TYPES = ['jpg', 'jpeg', 'png'];
 const MAX_HASHTAG_COUNT = 5;
 const MAX_DESCRIPTION_LENGTH = 140;
 const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
@@ -19,6 +23,8 @@ const SubmitButtonText = {
   IDLE: 'Опубликовать',
   SENDING: 'Отправка публикации',
 };
+
+let currentObjectUrl = null;
 
 const pristine = new Pristine(formElement, {
   classTo: 'img-upload__field-wrapper',
@@ -98,6 +104,32 @@ const toggleSubmitButton = (isDisabled) => {
   submitButton.textContent = isDisabled ? SubmitButtonText.SENDING : SubmitButtonText.IDLE;
 };
 
+const revokePreviewUrl = () => {
+  if (currentObjectUrl) {
+    URL.revokeObjectURL(currentObjectUrl);
+    currentObjectUrl = null;
+  }
+};
+
+const applyUploadedPhoto = (file) => {
+  const fileName = file.name.toLowerCase();
+  const isValidType = FILE_TYPES.some((type) => fileName.endsWith(type));
+
+  if (!isValidType) {
+    return false;
+  }
+
+  revokePreviewUrl();
+  currentObjectUrl = URL.createObjectURL(file);
+
+  previewImageElement.src = currentObjectUrl;
+  effectPreviews.forEach((preview) => {
+    preview.style.backgroundImage = `url("${currentObjectUrl}")`;
+  });
+
+  return true;
+};
+
 const onDocumentKeydown = (evt) => {
   if (evt.key === 'Escape') {
     evt.preventDefault();
@@ -115,6 +147,7 @@ const openUploadForm = () => {
 function closeUploadForm() {
   formElement.reset();
   pristine.reset();
+  revokePreviewUrl();
   uploadOverlayElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
@@ -170,6 +203,16 @@ const showErrorMessage = () => {
 };
 
 uploadFileElement.addEventListener('change', () => {
+  const file = uploadFileElement.files[0];
+  if (!file) {
+    return;
+  }
+
+  if (!applyUploadedPhoto(file)) {
+    uploadFileElement.value = '';
+    return;
+  }
+
   openUploadForm();
 });
 
@@ -179,6 +222,7 @@ cancelUploadButton.addEventListener('click', () => {
 
 formElement.addEventListener('reset', () => {
   pristine.reset();
+  revokePreviewUrl();
   resetImageEdit();
 });
 
