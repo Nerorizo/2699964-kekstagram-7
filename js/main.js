@@ -6,25 +6,26 @@ import { setOnFormSubmit } from './user-form.js';
 
 const ALERT_SHOW_TIME = 5000;
 const RERENDER_DELAY = 500;
+const DATA_ERROR_STYLES = {
+  position: 'fixed',
+  zIndex: '100',
+  left: '0',
+  top: '0',
+  right: '0',
+  padding: '12px 20px',
+  fontSize: '20px',
+  lineHeight: '1.4',
+  textAlign: 'center',
+  color: '#ffffff',
+  backgroundColor: '#ff4d4d',
+};
 
 const showDataError = (message) => {
   const errorElement = document.createElement('div');
   errorElement.className = 'data-error';
   errorElement.textContent = message;
 
-  Object.assign(errorElement.style, {
-    position: 'fixed',
-    zIndex: '100',
-    left: '0',
-    top: '0',
-    right: '0',
-    padding: '12px 20px',
-    fontSize: '20px',
-    lineHeight: '1.4',
-    textAlign: 'center',
-    color: '#ffffff',
-    backgroundColor: '#ff4d4d',
-  });
+  Object.assign(errorElement.style, DATA_ERROR_STYLES);
 
   document.body.append(errorElement);
 

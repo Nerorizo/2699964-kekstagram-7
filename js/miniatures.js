@@ -36,10 +36,10 @@ const renderPictures = (pictures) => {
 
   pictures.forEach((picture) => {
     const pictureElement = createPictureElement(picture);
-    fragment.appendChild(pictureElement);
+    fragment.append(pictureElement);
   });
 
-  picturesContainer.appendChild(fragment);
+  picturesContainer.append(fragment);
 };
 
 export {renderPictures};

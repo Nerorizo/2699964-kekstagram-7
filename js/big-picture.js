@@ -30,8 +30,7 @@ const createCommentElement = ({ avatar, name, message }) => {
   textElement.classList.add('social__text');
   textElement.textContent = message;
 
-  commentElement.appendChild(avatarElement);
-  commentElement.appendChild(textElement);
+  commentElement.append(avatarElement, textElement);
 
   return commentElement;
 };
@@ -44,10 +43,10 @@ const renderComments = () => {
 
   const fragment = document.createDocumentFragment();
   portion.forEach((comment) => {
-    fragment.appendChild(createCommentElement(comment));
+    fragment.append(createCommentElement(comment));
   });
 
-  commentsListElement.appendChild(fragment);
+  commentsListElement.append(fragment);
 
   currentCommentsShown += portion.length;
 
