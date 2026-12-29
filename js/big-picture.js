@@ -1,3 +1,5 @@
+import { createEscapeHandler } from './escape-key.js';
+
 const COMMENTS_PORTION = 5;
 
 const bigPictureElement = document.querySelector('.big-picture');
@@ -76,21 +78,15 @@ const fillBigPicture = (pictureData) => {
   renderComments();
 };
 
+const onDocumentKeydown = createEscapeHandler(closeBigPicture);
+closeButton.addEventListener('click', closeBigPicture);
+
 function closeBigPicture() {
   bigPictureElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
   commentsLoader.removeEventListener('click', onCommentsLoaderClick);
 }
-
-function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
-    evt.preventDefault();
-    closeBigPicture();
-  }
-}
-
-closeButton.addEventListener('click', closeBigPicture);
 
 const openBigPicture = (pictureData) => {
   fillBigPicture(pictureData);

@@ -1,4 +1,5 @@
 import { resetImageEdit, initScaleControls, destroyScaleControls } from './image-edit.js';
+import { isEscapeKey, createEscapeHandler } from './escape-key.js';
 
 const FILE_TYPES = ['jpg', 'jpeg', 'png'];
 const MAX_HASHTAG_LENGTH = 20;
@@ -37,11 +38,10 @@ const pristine = new Pristine(formElement, {
 }, true);
 
 const onFieldKeydown = (evt) => {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     evt.stopPropagation();
   }
 };
-
 hashtagInput.addEventListener('keydown', onFieldKeydown);
 descriptionInput.addEventListener('keydown', onFieldKeydown);
 
@@ -131,12 +131,7 @@ const applyUploadedPhoto = (file) => {
   return true;
 };
 
-const onDocumentKeydown = (evt) => {
-  if (evt.key === 'Escape') {
-    evt.preventDefault();
-    closeUploadForm();
-  }
-};
+const onDocumentKeydown = createEscapeHandler(closeUploadForm);
 
 const openUploadForm = () => {
   uploadOverlayElement.classList.remove('hidden');
@@ -176,7 +171,7 @@ const showMessage = (template, innerSelector, buttonSelector, { isError = false 
   };
 
   function onMessageKeydown(evt) {
-    if (evt.key === 'Escape') {
+    if (isEscapeKey(evt)) {
       evt.preventDefault();
       evt.stopPropagation();
       closeMessage();
