@@ -8,9 +8,12 @@ const Filter = {
 
 const filtersElement = document.querySelector('.img-filters');
 const filtersForm = filtersElement.querySelector('.img-filters__form');
+const filterButtons = Array.from(filtersForm.querySelectorAll('.img-filters__button'));
 
 let currentFilter = Filter.DEFAULT;
 let photos = [];
+
+let discussedPhotos = [];
 
 const sortRandomly = () => Math.random() - 0.5;
 
@@ -21,7 +24,7 @@ const getFilteredPhotos = () => {
     case Filter.RANDOM:
       return photos.slice().sort(sortRandomly).slice(0, RANDOM_PHOTOS_COUNT);
     case Filter.DISCUSSED:
-      return photos.slice().sort(sortByComments);
+      return discussedPhotos.slice();
     case Filter.DEFAULT:
     default:
       return photos.slice();
@@ -30,22 +33,17 @@ const getFilteredPhotos = () => {
 
 const initFilters = (loadedPhotos, onFilterChange) => {
   photos = loadedPhotos.slice();
+  discussedPhotos = loadedPhotos.slice().sort(sortByComments);
   filtersElement.classList.remove('img-filters--inactive');
 
   filtersForm.addEventListener('click', (evt) => {
     const clickedButton = evt.target.closest('.img-filters__button');
-    if (!clickedButton) {
+    if (!clickedButton || clickedButton.id === currentFilter) {
       return;
     }
 
-    const nextFilter = clickedButton.id;
-    if (nextFilter === currentFilter) {
-      return;
-    }
-
-    currentFilter = nextFilter;
-
-    filtersForm.querySelectorAll('.img-filters__button').forEach((button) => {
+    currentFilter = clickedButton.id;
+    filterButtons.forEach((button) => {
       button.classList.toggle('img-filters__button--active', button === clickedButton);
     });
 
