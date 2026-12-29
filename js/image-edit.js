@@ -1,14 +1,3 @@
-const formElement = document.querySelector('.img-upload__form');
-const scaleSmallerButton = formElement.querySelector('.scale__control--smaller');
-const scaleBiggerButton = formElement.querySelector('.scale__control--bigger');
-const scaleValueInput = formElement.querySelector('.scale__control--value');
-const imagePreview = formElement.querySelector('.img-upload__preview img');
-const effectsList = formElement.querySelector('.effects__list');
-const effectLevelContainer = formElement.querySelector('.img-upload__effect-level');
-const effectLevelInput = formElement.querySelector('.effect-level__value');
-const effectLevelSlider = formElement.querySelector('.effect-level__slider');
-
-
 const SCALE_STEP = 25;
 const SCALE_MIN = 25;
 const SCALE_MAX = 100;
@@ -20,6 +9,16 @@ const EFFECT_SETTINGS = {
   heat: { min: 1, max: 3, step: 0.1, filter: 'brightness', unit: '' },
   none: { min: 0, max: 100, step: 1, filter: '', unit: '' }
 };
+
+const formElement = document.querySelector('.img-upload__form');
+const scaleSmallerButton = formElement.querySelector('.scale__control--smaller');
+const scaleBiggerButton = formElement.querySelector('.scale__control--bigger');
+const scaleValueInput = formElement.querySelector('.scale__control--value');
+const imagePreview = formElement.querySelector('.img-upload__preview img');
+const effectsList = formElement.querySelector('.effects__list');
+const effectLevelContainer = formElement.querySelector('.img-upload__effect-level');
+const effectLevelInput = formElement.querySelector('.effect-level__value');
+const effectLevelSlider = formElement.querySelector('.effect-level__slider');
 
 let currentEffect = 'none';
 

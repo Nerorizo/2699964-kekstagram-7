@@ -1,5 +1,16 @@
 import { resetImageEdit } from './image-edit.js';
 
+const FILE_TYPES = ['jpg', 'jpeg', 'png'];
+const MAX_HASHTAG_LENGTH = 20;
+const MAX_HASHTAG_COUNT = 5;
+const MAX_DESCRIPTION_LENGTH = 140;
+const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
+
+const SubmitButtonText = {
+  IDLE: 'Опубликовать',
+  SENDING: 'Отправка публикации',
+};
+
 const formElement = document.querySelector('.img-upload__form');
 const uploadOverlayElement = formElement.querySelector('.img-upload__overlay');
 const uploadFileElement = formElement.querySelector('#upload-file');
@@ -13,16 +24,6 @@ const effectPreviews = formElement.querySelectorAll('.effects__preview');
 
 const successTemplate = document.querySelector('#success').content.querySelector('.success');
 const errorTemplate = document.querySelector('#error').content.querySelector('.error');
-
-const FILE_TYPES = ['jpg', 'jpeg', 'png'];
-const MAX_HASHTAG_COUNT = 5;
-const MAX_DESCRIPTION_LENGTH = 140;
-const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
-
-const SubmitButtonText = {
-  IDLE: 'Опубликовать',
-  SENDING: 'Отправка публикации',
-};
 
 let currentObjectUrl = null;
 
@@ -78,7 +79,7 @@ const validateHashtags = (value) => {
       errorMessage = 'Хэш-тег должен начинаться с символа #';
       return false;
     }
-    if (tag.length > 20) {
+    if (tag.length > MAX_HASHTAG_LENGTH) {
       errorMessage = 'Максимальная длина одного хэш-тега 20 символов, включая решётку';
       return false;
     }

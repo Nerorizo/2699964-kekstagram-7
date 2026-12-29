@@ -1,3 +1,5 @@
+const COMMENTS_PORTION = 5;
+
 const bigPictureElement = document.querySelector('.big-picture');
 const bigImgElement = bigPictureElement.querySelector('.big-picture__img img');
 const likesCountElement = bigPictureElement.querySelector('.likes-count');
@@ -8,7 +10,6 @@ const commentCountBlock = bigPictureElement.querySelector('.social__comment-coun
 const commentsLoader = bigPictureElement.querySelector('.comments-loader');
 const closeButton = bigPictureElement.querySelector('.big-picture__cancel');
 
-const COMMENTS_PORTION = 5;
 let currentCommentsShown = 0;
 let currentComments = [];
 
