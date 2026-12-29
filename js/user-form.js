@@ -1,4 +1,4 @@
-import { resetImageEdit } from './image-edit.js';
+import { resetImageEdit, initScaleControls, destroyScaleControls } from './image-edit.js';
 
 const FILE_TYPES = ['jpg', 'jpeg', 'png'];
 const MAX_HASHTAG_LENGTH = 20;
@@ -142,6 +142,7 @@ const openUploadForm = () => {
   uploadOverlayElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
   document.addEventListener('keydown', onDocumentKeydown);
+  initScaleControls();
   resetImageEdit();
 };
 
@@ -151,8 +152,8 @@ function closeUploadForm() {
   revokePreviewUrl();
   uploadOverlayElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
+  destroyScaleControls();
   document.removeEventListener('keydown', onDocumentKeydown);
-  resetImageEdit();
 }
 
 const showMessage = (template, innerSelector, buttonSelector, { isError = false } = {}) => {
