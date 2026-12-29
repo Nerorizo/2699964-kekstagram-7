@@ -1,14 +1,3 @@
-const formElement = document.querySelector('.img-upload__form');
-const scaleSmallerButton = formElement.querySelector('.scale__control--smaller');
-const scaleBiggerButton = formElement.querySelector('.scale__control--bigger');
-const scaleValueInput = formElement.querySelector('.scale__control--value');
-const imagePreview = formElement.querySelector('.img-upload__preview img');
-const effectsList = formElement.querySelector('.effects__list');
-const effectLevelContainer = formElement.querySelector('.img-upload__effect-level');
-const effectLevelInput = formElement.querySelector('.effect-level__value');
-const effectLevelSlider = formElement.querySelector('.effect-level__slider');
-
-
 const SCALE_STEP = 25;
 const SCALE_MIN = 25;
 const SCALE_MAX = 100;
@@ -21,24 +10,54 @@ const EFFECT_SETTINGS = {
   none: { min: 0, max: 100, step: 1, filter: '', unit: '' }
 };
 
+const formElement = document.querySelector('.img-upload__form');
+const scaleSmallerButton = formElement.querySelector('.scale__control--smaller');
+const scaleBiggerButton = formElement.querySelector('.scale__control--bigger');
+const scaleValueInput = formElement.querySelector('.scale__control--value');
+const previewImageElement = formElement.querySelector('.img-upload__preview img');
+const effectsList = formElement.querySelector('.effects__list');
+const effectLevelContainer = formElement.querySelector('.img-upload__effect-level');
+const effectLevelInput = formElement.querySelector('.effect-level__value');
+const effectLevelSlider = formElement.querySelector('.effect-level__slider');
+
 let currentEffect = 'none';
 
 const setScale = (value) => {
   scaleValueInput.value = `${value}%`;
-  imagePreview.style.transform = `scale(${value / 100})`;
+  previewImageElement.style.transform = `scale(${value / 100})`;
 };
 
-scaleSmallerButton.addEventListener('click', () => {
+const onScaleSmallerClick = () => {
   const currentValue = parseInt(scaleValueInput.value, 10);
-  const newValue = Math.max(currentValue - SCALE_STEP, SCALE_MIN);
-  setScale(newValue);
-});
+  const nextValue = Math.max(currentValue - SCALE_STEP, SCALE_MIN);
+  setScale(nextValue);
+};
 
-scaleBiggerButton.addEventListener('click', () => {
+const onScaleBiggerClick = () => {
   const currentValue = parseInt(scaleValueInput.value, 10);
-  const newValue = Math.min(currentValue + SCALE_STEP, SCALE_MAX);
-  setScale(newValue);
-});
+  const nextValue = Math.min(currentValue + SCALE_STEP, SCALE_MAX);
+  setScale(nextValue);
+};
+
+let isScaleControlsActive = false;
+
+const initScaleControls = () => {
+  if (isScaleControlsActive) {
+    return;
+  }
+  scaleSmallerButton.addEventListener('click', onScaleSmallerClick);
+  scaleBiggerButton.addEventListener('click', onScaleBiggerClick);
+  isScaleControlsActive = true;
+};
+
+const destroyScaleControls = () => {
+  if (!isScaleControlsActive) {
+    return;
+  }
+  scaleSmallerButton.removeEventListener('click', onScaleSmallerClick);
+  scaleBiggerButton.removeEventListener('click', onScaleBiggerClick);
+  isScaleControlsActive = false;
+};
 
 noUiSlider.create(effectLevelSlider, {
   range: { min: 0, max: 100 },
@@ -53,7 +72,7 @@ noUiSlider.create(effectLevelSlider, {
 
 const hideSlider = () => {
   effectLevelContainer.classList.add('hidden');
-  imagePreview.style.filter = '';
+  previewImageElement.style.filter = '';
   effectLevelInput.value = '';
 };
 
@@ -82,10 +101,10 @@ effectLevelSlider.noUiSlider.on('update', () => {
   effectLevelInput.value = sliderValue;
 
   if (currentEffect === 'none') {
-    imagePreview.style.filter = '';
+    previewImageElement.style.filter = '';
   } else {
     const settings = EFFECT_SETTINGS[currentEffect];
-    imagePreview.style.filter = `${settings.filter}(${sliderValue}${settings.unit})`;
+    previewImageElement.style.filter = `${settings.filter}(${sliderValue}${settings.unit})`;
   }
 });
 
@@ -100,8 +119,8 @@ const resetImageEdit = () => {
   setScale(SCALE_MAX);
   currentEffect = 'none';
   formElement.querySelector('#effect-none').checked = true;
-  imagePreview.style.filter = '';
+  previewImageElement.style.filter = '';
   hideSlider();
 };
 
-export { resetImageEdit };
+export { resetImageEdit, initScaleControls, destroyScaleControls };

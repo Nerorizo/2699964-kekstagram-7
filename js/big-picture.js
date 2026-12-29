@@ -1,3 +1,7 @@
+import { createEscapeHandler } from './escape-key.js';
+
+const COMMENTS_PORTION = 5;
+
 const bigPictureElement = document.querySelector('.big-picture');
 const bigImgElement = bigPictureElement.querySelector('.big-picture__img img');
 const likesCountElement = bigPictureElement.querySelector('.likes-count');
@@ -8,7 +12,6 @@ const commentCountBlock = bigPictureElement.querySelector('.social__comment-coun
 const commentsLoader = bigPictureElement.querySelector('.comments-loader');
 const closeButton = bigPictureElement.querySelector('.big-picture__cancel');
 
-const COMMENTS_PORTION = 5;
 let currentCommentsShown = 0;
 let currentComments = [];
 
@@ -27,8 +30,7 @@ const createCommentElement = ({ avatar, name, message }) => {
   textElement.classList.add('social__text');
   textElement.textContent = message;
 
-  commentElement.appendChild(avatarElement);
-  commentElement.appendChild(textElement);
+  commentElement.append(avatarElement, textElement);
 
   return commentElement;
 };
@@ -41,10 +43,10 @@ const renderComments = () => {
 
   const fragment = document.createDocumentFragment();
   portion.forEach((comment) => {
-    fragment.appendChild(createCommentElement(comment));
+    fragment.append(createCommentElement(comment));
   });
 
-  commentsListElement.appendChild(fragment);
+  commentsListElement.append(fragment);
 
   currentCommentsShown += portion.length;
 
@@ -75,21 +77,15 @@ const fillBigPicture = (pictureData) => {
   renderComments();
 };
 
+const onDocumentKeydown = createEscapeHandler(closeBigPicture);
+closeButton.addEventListener('click', closeBigPicture);
+
 function closeBigPicture() {
   bigPictureElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
   commentsLoader.removeEventListener('click', onCommentsLoaderClick);
 }
-
-function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
-    evt.preventDefault();
-    closeBigPicture();
-  }
-}
-
-closeButton.addEventListener('click', closeBigPicture);
 
 const openBigPicture = (pictureData) => {
   fillBigPicture(pictureData);

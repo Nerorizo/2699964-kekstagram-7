@@ -1,4 +1,16 @@
-import { resetImageEdit } from './image-edit.js';
+import { resetImageEdit, initScaleControls, destroyScaleControls } from './image-edit.js';
+import { isEscapeKey, createEscapeHandler } from './escape-key.js';
+
+const FILE_TYPES = ['jpg', 'jpeg', 'png'];
+const MAX_HASHTAG_LENGTH = 20;
+const MAX_HASHTAG_COUNT = 5;
+const MAX_DESCRIPTION_LENGTH = 140;
+const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
+
+const SubmitButtonText = {
+  IDLE: 'Опубликовать',
+  SENDING: 'Отправка публикации',
+};
 
 const formElement = document.querySelector('.img-upload__form');
 const uploadOverlayElement = formElement.querySelector('.img-upload__overlay');
@@ -14,16 +26,6 @@ const effectPreviews = formElement.querySelectorAll('.effects__preview');
 const successTemplate = document.querySelector('#success').content.querySelector('.success');
 const errorTemplate = document.querySelector('#error').content.querySelector('.error');
 
-const FILE_TYPES = ['jpg', 'jpeg', 'png'];
-const MAX_HASHTAG_COUNT = 5;
-const MAX_DESCRIPTION_LENGTH = 140;
-const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
-
-const SubmitButtonText = {
-  IDLE: 'Опубликовать',
-  SENDING: 'Отправка публикации',
-};
-
 let currentObjectUrl = null;
 
 const pristine = new Pristine(formElement, {
@@ -36,11 +38,10 @@ const pristine = new Pristine(formElement, {
 }, true);
 
 const onFieldKeydown = (evt) => {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     evt.stopPropagation();
   }
 };
-
 hashtagInput.addEventListener('keydown', onFieldKeydown);
 descriptionInput.addEventListener('keydown', onFieldKeydown);
 
@@ -78,7 +79,7 @@ const validateHashtags = (value) => {
       errorMessage = 'Хэш-тег должен начинаться с символа #';
       return false;
     }
-    if (tag.length > 20) {
+    if (tag.length > MAX_HASHTAG_LENGTH) {
       errorMessage = 'Максимальная длина одного хэш-тега 20 символов, включая решётку';
       return false;
     }
@@ -130,17 +131,13 @@ const applyUploadedPhoto = (file) => {
   return true;
 };
 
-const onDocumentKeydown = (evt) => {
-  if (evt.key === 'Escape') {
-    evt.preventDefault();
-    closeUploadForm();
-  }
-};
+const onDocumentKeydown = createEscapeHandler(closeUploadForm);
 
 const openUploadForm = () => {
   uploadOverlayElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
   document.addEventListener('keydown', onDocumentKeydown);
+  initScaleControls();
   resetImageEdit();
 };
 
@@ -150,8 +147,8 @@ function closeUploadForm() {
   revokePreviewUrl();
   uploadOverlayElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
+  destroyScaleControls();
   document.removeEventListener('keydown', onDocumentKeydown);
-  resetImageEdit();
 }
 
 const showMessage = (template, innerSelector, buttonSelector, { isError = false } = {}) => {
@@ -174,7 +171,7 @@ const showMessage = (template, innerSelector, buttonSelector, { isError = false 
   };
 
   function onMessageKeydown(evt) {
-    if (evt.key === 'Escape') {
+    if (isEscapeKey(evt)) {
       evt.preventDefault();
       evt.stopPropagation();
       closeMessage();
